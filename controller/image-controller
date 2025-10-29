@@ -1,0 +1,54 @@
+
+const Image = require('../models/images');
+const { uploadToCloudinary }= require('../helplers/cloudinaryHelper');
+
+const uploadImageController = async(req, res)=>{
+    try{
+
+        // check the file is not missing
+        if(!req.file){
+            return res.status(400).json({
+                message:"File is missing, please upload a image",
+                success:failed,
+                success:false,
+            });
+        }
+
+        const { url, publicId  } = await uploadToCloudinary(req.file.path);
+
+        // now we get the url and publicId
+        // now store this info along with user id in mongodb
+
+        const newlyUploadedImage = new Image({
+            url: cloudinaryResult.url,
+            publicId: cloudinaryResult.publicId,
+            uploadedBy: req.userInfo.id, 
+        });
+        //     url,
+        //     publicId,
+        //     uploadedBy: req.userInfo.userId,
+        // });
+
+        await newlyUploadedImage.save();
+
+        res.status(201).json({
+            message:"Successfully uploaded image",
+            status:success,
+            success:true,
+            image: newlyUploadedImage,
+        })
+
+    }
+       catch(err){
+        res.status(500).json({
+            message:err.message,
+            status:"error",
+            success:false,
+        });
+       }
+}
+
+module.exports = {
+    uploadImageController
+}
+
